@@ -36,10 +36,6 @@ onMounted(loadProfile)
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-2xl font-bold text-snow-100">Founder Profile</h1>
-        <p class="text-sm text-snow-muted">
-          Username (<span class="font-medium text-snow-100">@{{ profileStore.profile?.username }}</span>)
-          and phone number cannot be changed here.
-        </p>
       </div>
 
       <div v-if="profileStore.profile" class="rounded-input border border-navy-border bg-navy-700 px-4 py-2 text-right">

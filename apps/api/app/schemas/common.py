@@ -64,33 +64,10 @@ class OccupationEnum(StrEnum):
     other = "other"
 
 
-class WorkExperienceEnum(StrEnum):
-    none = "none"
-    lt_1 = "lt_1"
-    one_to_three = "1_3"
-    three_to_five = "3_5"
-    five_plus = "5_plus"
-
-
 class PriorBusinessEnum(StrEnum):
     none = "none"
     tried_before = "tried_before"
     running_now = "running_now"
-
-
-class PrimaryGoalEnum(StrEnum):
-    side_income = "side_income"
-    full_time_business = "full_time_business"
-    scale_existing = "scale_existing"
-    explore_learn = "explore_learn"
-
-
-class WeeklyHoursEnum(StrEnum):
-    lt_5 = "lt_5"
-    five_to_ten = "5_10"
-    ten_to_twenty = "10_20"
-    twenty_to_forty = "20_40"
-    forty_plus = "40_plus"
 
 
 class ProficiencyEnum(StrEnum):
@@ -105,6 +82,61 @@ class OnboardingStatusEnum(StrEnum):
     completed = "completed"
 
 
-class InterestEnum(StrEnum):
+class AvailabilityEnum(StrEnum):
+    full_time = "full_time"
+    part_time = "part_time"
+    evenings_weekends = "evenings_weekends"
+    flexible = "flexible"
+
+
+class BusinessCategoryEnum(StrEnum):
     ecommerce = "ecommerce"
-    tech_services = "tech_services"
+    technology_based = "technology_based"
+
+
+class BusinessModelEnum(StrEnum):
+    b2b = "b2b"
+    d2c = "d2c"
+    dropshipping = "dropshipping"
+    b2c = "b2c"
+
+
+class BusinessTimelineEnum(StrEnum):
+    within_3_months = "within_3_months"
+    three_to_six_months = "3_6_months"
+    six_to_twelve_months = "6_12_months"
+    one_to_two_years = "1_2_years"
+    exploring = "exploring"
+
+
+class TargetAudienceEnum(StrEnum):
+    individual_consumers = "individual_consumers"
+    small_businesses = "small_businesses"
+    startups = "startups"
+    enterprises = "enterprises"
+    students = "students"
+    professionals = "professionals"
+    government = "government"
+    nonprofits = "nonprofits"
+
+
+class AvailableResourceEnum(StrEnum):
+    laptop_computer = "laptop_computer"
+    internet = "internet"
+    workspace = "workspace"
+    equipment = "equipment"
+    inventory = "inventory"
+    supplier_network = "supplier_network"
+    transport = "transport"
+    team = "team"
+    other = "other"
+
+
+class ResourceInfoEnum(StrEnum):
+    personal_savings = "personal_savings"
+    family_support = "family_support"
+    bank_loan = "bank_loan"
+    investor_funding = "investor_funding"
+    grant = "grant"
+    incubator_support = "incubator_support"
+    other = "other"

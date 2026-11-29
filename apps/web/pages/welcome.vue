@@ -26,15 +26,21 @@ async function skip() {
 </script>
 
 <template>
-  <main class="flex min-h-screen flex-col items-center justify-between bg-navy-900 px-4 py-8 text-snow-100">
-    <header class="flex w-full max-w-[480px] items-center justify-between">
-      <AppLogo size="sm" />
-      <BaseButton v-if="!isLast" variant="ghost" size="sm" @click="skip">
+  <main class="bg-wave-backdrop flex min-h-screen flex-col justify-between px-4 pb-8 pt-4 text-snow-100 sm:px-8 sm:pt-6">
+    <header class="flex w-full items-center justify-between">
+      <AppLogo size="md" />
+      <BaseButton
+        v-if="!isLast"
+        variant="secondary"
+        size="sm"
+        class="!bg-navy-900 !text-snow-100 hover:!bg-navy-700"
+        @click="skip"
+      >
         Skip
       </BaseButton>
     </header>
 
-    <section class="w-full max-w-[480px] rounded-card border border-navy-border bg-navy-700 p-8 shadow-xl">
+    <section class="mx-auto w-full max-w-[480px] rounded-[28px] border-2 border-gold-500 bg-navy-900 p-8 shadow-[0_24px_60px_-15px_rgba(20,37,53,0.22)]">
       <WelcomeSlide
         :title="currentSlide.title"
         :description="currentSlide.description"
@@ -72,7 +78,7 @@ async function skip() {
       </div>
     </section>
 
-    <footer class="text-xs text-snow-muted">
+    <footer class="text-center text-xs font-medium text-navy-700">
       Ideas → Plans → Reality
     </footer>
   </main>

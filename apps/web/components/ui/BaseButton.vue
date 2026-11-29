@@ -19,13 +19,13 @@ const props = withDefaults(defineProps<Props>(), {
 
 const variantClasses: Record<NonNullable<Props['variant']>, string> = {
   primary:
-    'bg-gold-500 text-navy-900 font-semibold hover:bg-gold-hover disabled:opacity-50',
+    'border border-gold-500 bg-gold-500 text-navy-900 font-semibold hover:bg-gold-hover disabled:opacity-50',
   secondary:
-    'border border-snow-100/20 bg-navy-700 text-snow-100 font-medium hover:border-snow-100/40 disabled:opacity-50',
+    'border border-gold-500 bg-navy-700 text-snow-100 font-medium hover:bg-navy-900/40 disabled:opacity-50',
   ghost:
-    'bg-transparent text-snow-100 font-medium hover:bg-snow-100/10 disabled:opacity-40',
+    'border border-gold-500/60 bg-transparent text-snow-100 font-medium hover:border-gold-500 hover:bg-snow-100/10 disabled:opacity-40',
   danger:
-    'bg-danger text-navy-900 font-semibold hover:opacity-90 disabled:opacity-50',
+    'border border-danger bg-danger text-navy-900 font-semibold hover:opacity-90 disabled:opacity-50',
 }
 
 const sizeClasses: Record<NonNullable<Props['size']>, string> = {

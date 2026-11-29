@@ -40,7 +40,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <main class="flex min-h-screen items-center justify-center bg-navy-900 px-6">
+  <main class="bg-wave-backdrop flex min-h-screen items-center justify-center px-6">
     <div class="animate-fade-in">
       <AppLogo size="splash" />
     </div>

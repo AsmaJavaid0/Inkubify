@@ -21,9 +21,9 @@ export default <Partial<Config>>{
         'gold-500': 'var(--color-gold-500)', // #C19829 — Primary buttons, links, focus ring, active step
         'gold-hover': 'var(--color-gold-hover)', // color-mix(#C19829 88%, #F7F7F7)
         // Functional state colours (§4.1)
-        danger: 'var(--color-danger)',
-        success: 'var(--color-success)',
-        warning: 'var(--color-warning)',
+        danger: 'rgb(var(--color-danger-rgb) / <alpha-value>)',
+        success: 'rgb(var(--color-success-rgb) / <alpha-value>)',
+        warning: 'rgb(var(--color-warning-rgb) / <alpha-value>)',
       },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],

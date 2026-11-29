@@ -1,43 +1,32 @@
 <script setup lang="ts">
-import { Check, Loader2, X } from 'lucide-vue-next'
-import BaseButton from '~/components/ui/BaseButton.vue'
-import BaseCheckbox from '~/components/ui/BaseCheckbox.vue'
-import BaseInput from '~/components/ui/BaseInput.vue'
-import BasePasswordInput from '~/components/ui/BasePasswordInput.vue'
-import BasePhoneInput from '~/components/ui/BasePhoneInput.vue'
-import BaseSelect from '~/components/ui/BaseSelect.vue'
+import { Eye, EyeOff, Lock, Mail, User } from 'lucide-vue-next'
 import PasswordStrength from '~/components/auth/PasswordStrength.vue'
+import BaseCheckbox from '~/components/ui/BaseCheckbox.vue'
 import { signUpSchema } from '~/schemas/auth'
 
 const { signUp } = useAuthActions()
-const { status: usernameStatus, message: usernameHint, check: checkUsername } = useUsernameCheck()
 
 const form = reactive({
   full_name: '',
-  username: '',
   email: '',
-  phone: '',
-  country_code: 'PK',
   password: '',
   confirm_password: '',
   accept_terms: false,
 })
 
-const touched = reactive<Record<string, boolean>>({})
 const errors = reactive<Record<string, string>>({})
 const formError = ref('')
 const submitting = ref(false)
+const showPassword = ref(false)
+const showConfirmPassword = ref(false)
 
-const fullNameRef = ref<{ focus: () => void } | null>(null)
-const usernameRef = ref<{ focus: () => void } | null>(null)
-const emailRef = ref<{ focus: () => void } | null>(null)
-const phoneRef = ref<{ focus: () => void } | null>(null)
-const passwordRef = ref<{ focus: () => void } | null>(null)
-const confirmPasswordRef = ref<{ focus: () => void } | null>(null)
+const fullNameRef = ref<HTMLInputElement | null>(null)
+const emailRef = ref<HTMLInputElement | null>(null)
+const passwordRef = ref<HTMLInputElement | null>(null)
+const confirmPasswordRef = ref<HTMLInputElement | null>(null)
 
 function validateField(field: keyof typeof form) {
-  touched[field] = true
-  const parsed = signUpSchema.safeParse({ ...form, country_code: 'PK' })
+  const parsed = signUpSchema.safeParse(form)
   if (parsed.success) {
     Reflect.deleteProperty(errors, field)
     return
@@ -50,30 +39,18 @@ function validateField(field: keyof typeof form) {
   }
 }
 
-function handleUsernameInput(val: string) {
-  form.username = val.toLowerCase()
-  checkUsername(form.username)
-  if (touched.username) validateField('username')
-}
-
-const isFormValid = computed(() => {
-  const parsed = signUpSchema.safeParse({ ...form, country_code: 'PK' })
-  if (!parsed.success) return false
-  return usernameStatus.value !== 'taken' && usernameStatus.value !== 'invalid'
-})
+const isFormValid = computed(() => signUpSchema.safeParse(form).success)
 
 function focusFirstInvalid() {
-  const order: Array<[string, { focus: () => void } | null]> = [
+  const order: Array<[string, HTMLInputElement | null]> = [
     ['full_name', fullNameRef.value],
-    ['username', usernameRef.value],
     ['email', emailRef.value],
-    ['phone', phoneRef.value],
     ['password', passwordRef.value],
     ['confirm_password', confirmPasswordRef.value],
   ]
-  for (const [key, comp] of order) {
+  for (const [key, el] of order) {
     if (errors[key]) {
-      comp?.focus()
+      el?.focus()
       break
     }
   }
@@ -81,11 +58,10 @@ function focusFirstInvalid() {
 
 async function handleSubmit() {
   formError.value = ''
-  const parsed = signUpSchema.safeParse({ ...form, country_code: 'PK' })
+  const parsed = signUpSchema.safeParse(form)
 
   if (!parsed.success) {
     for (const key of Object.keys(form)) {
-      touched[key] = true
       Reflect.deleteProperty(errors, key)
     }
     for (const issue of parsed.error.issues) {
@@ -96,20 +72,12 @@ async function handleSubmit() {
     return
   }
 
-  if (usernameStatus.value === 'taken') {
-    errors.username = 'This username is already taken'
-    usernameRef.value?.focus()
-    return
-  }
-
   submitting.value = true
   try {
     await signUp({
       email: parsed.data.email,
       password: parsed.data.password,
-      username: parsed.data.username,
       full_name: parsed.data.full_name,
-      phone: parsed.data.phone,
     })
     sessionStorage.setItem('inkubify_pending_email', parsed.data.email)
     await navigateTo('/verify-email')
@@ -122,151 +90,167 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <form class="space-y-4" novalidate @submit.prevent="handleSubmit">
+  <form class="w-full space-y-2.5" novalidate @submit.prevent="handleSubmit">
+    <h1 class="text-center text-[28px] font-bold tracking-tight text-navy-900 sm:text-[32px]">
+      Registration
+    </h1>
+
     <div
       v-if="formError"
       role="alert"
       aria-live="polite"
-      class="rounded-input border border-danger/50 bg-danger/10 px-3.5 py-2.5 text-sm text-danger"
+      class="rounded-input border border-red-500 bg-red-50 px-3.5 py-2.5 text-[13px] font-medium text-red-700"
     >
       {{ formError }}
     </div>
 
-    <BaseInput
-      id="signup-full-name"
-      ref="fullNameRef"
-      v-model="form.full_name"
-      label="Full name"
-      placeholder="e.g. Ayesha Siddiqui"
-      autocomplete="name"
-      required
-      :error="errors.full_name"
-      @blur="validateField('full_name')"
-    />
-
-    <BaseInput
-      id="signup-username"
-      ref="usernameRef"
-      :model-value="form.username"
-      label="Username"
-      placeholder="e.g. ayesha_founder"
-      autocomplete="username"
-      required
-      :hint="
-        usernameStatus === 'available'
-          ? 'Username is available'
-          : '3–20 lowercase letters, numbers, or underscores'
-      "
-      :error="
-        errors.username ||
-          (usernameStatus === 'taken' || usernameStatus === 'invalid' ? usernameHint : '')
-      "
-      @update:model-value="handleUsernameInput"
-      @blur="validateField('username')"
-    >
-      <template #trailing>
-        <Loader2
-          v-if="usernameStatus === 'checking'"
-          class="h-4 w-4 animate-spin text-snow-muted"
-          aria-hidden="true"
-        />
-        <Check
-          v-else-if="usernameStatus === 'available'"
-          class="h-4 w-4 text-success"
-          aria-label="Username available"
-        />
-        <X
-          v-else-if="usernameStatus === 'taken' || usernameStatus === 'invalid'"
-          class="h-4 w-4 text-danger"
-          aria-label="Username unavailable"
-        />
-      </template>
-    </BaseInput>
-
-    <BaseInput
-      id="signup-email"
-      ref="emailRef"
-      v-model="form.email"
-      type="email"
-      label="Email address"
-      placeholder="you@example.com"
-      autocomplete="email"
-      required
-      :error="errors.email"
-      @blur="validateField('email')"
-    />
-
-    <BasePhoneInput
-      id="signup-phone"
-      ref="phoneRef"
-      v-model="form.phone"
-      label="Mobile number"
-      required
-      :error="errors.phone"
-      @blur="validateField('phone')"
-    />
-
-    <BaseSelect
-      id="signup-country"
-      model-value="PK"
-      label="Country"
-      :options="[{ value: 'PK', label: 'Pakistan (PK)' }]"
-      disabled
-      required
-      hint="Inkubify currently serves Pakistan only"
-    />
-
     <div class="space-y-1">
-      <BasePasswordInput
-        id="signup-password"
-        ref="passwordRef"
-        v-model="form.password"
-        label="Password"
-        placeholder="Create a strong password"
-        autocomplete="new-password"
-        required
-        :error="errors.password"
-        @blur="validateField('password')"
-      />
-      <PasswordStrength :password="form.password" />
+      <label for="signup-full-name" class="block text-[13px] font-semibold text-navy-900">
+        Full name
+      </label>
+      <div class="relative flex items-center">
+        <input
+          id="signup-full-name"
+          ref="fullNameRef"
+          v-model="form.full_name"
+          type="text"
+          placeholder="e.g. Ayesha Siddiqui"
+          autocomplete="name"
+          required
+          :aria-invalid="Boolean(errors.full_name) || undefined"
+          class="w-full rounded-input border bg-navy-900/[0.04] py-2 pl-3.5 pr-10 text-[13px] text-navy-900 placeholder-navy-700/55 transition-colors focus:outline-none focus:ring-2 focus:ring-gold-500"
+          :class="errors.full_name ? 'border-red-500' : 'border-gold-500 hover:border-gold-hover'"
+          @blur="validateField('full_name')"
+        >
+        <User class="pointer-events-none absolute right-3.5 h-4 w-4 text-gold-500" aria-hidden="true" />
+      </div>
+      <p v-if="errors.full_name" role="alert" class="text-xs font-medium text-red-600">
+        {{ errors.full_name }}
+      </p>
     </div>
 
-    <BasePasswordInput
-      id="signup-confirm-password"
-      ref="confirmPasswordRef"
-      v-model="form.confirm_password"
-      label="Confirm password"
-      placeholder="Re-enter your password"
-      autocomplete="new-password"
-      required
-      :error="errors.confirm_password"
-      @blur="validateField('confirm_password')"
-    />
+    <div class="space-y-1">
+      <label for="signup-email" class="block text-[13px] font-semibold text-navy-900">
+        Email address
+      </label>
+      <div class="relative flex items-center">
+        <input
+          id="signup-email"
+          ref="emailRef"
+          v-model="form.email"
+          type="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+          required
+          :aria-invalid="Boolean(errors.email) || undefined"
+          class="w-full rounded-input border bg-navy-900/[0.04] py-2 pl-3.5 pr-10 text-[13px] text-navy-900 placeholder-navy-700/55 transition-colors focus:outline-none focus:ring-2 focus:ring-gold-500"
+          :class="errors.email ? 'border-red-500' : 'border-gold-500 hover:border-gold-hover'"
+          @blur="validateField('email')"
+        >
+        <Mail class="pointer-events-none absolute right-3.5 h-4 w-4 text-gold-500" aria-hidden="true" />
+      </div>
+      <p v-if="errors.email" role="alert" class="text-xs font-medium text-red-600">
+        {{ errors.email }}
+      </p>
+    </div>
+
+    <div class="space-y-1">
+      <label for="signup-password" class="block text-[13px] font-semibold text-navy-900">
+        Password
+      </label>
+      <div class="relative flex items-center">
+        <input
+          id="signup-password"
+          ref="passwordRef"
+          v-model="form.password"
+          :type="showPassword ? 'text' : 'password'"
+          placeholder="Create a strong password"
+          autocomplete="new-password"
+          required
+          :aria-invalid="Boolean(errors.password) || undefined"
+          class="w-full rounded-input border bg-navy-900/[0.04] py-2 pl-3.5 pr-16 text-[13px] text-navy-900 placeholder-navy-700/55 transition-colors focus:outline-none focus:ring-2 focus:ring-gold-500"
+          :class="errors.password ? 'border-red-500' : 'border-gold-500 hover:border-gold-hover'"
+          @blur="validateField('password')"
+        >
+        <div class="absolute right-3 flex items-center gap-1.5">
+          <button
+            type="button"
+            :aria-label="showPassword ? 'Hide password' : 'Show password'"
+            class="rounded p-1 text-gold-500 hover:opacity-80"
+            @click="showPassword = !showPassword"
+          >
+            <EyeOff v-if="showPassword" class="h-4 w-4" aria-hidden="true" />
+            <Eye v-else class="h-4 w-4" aria-hidden="true" />
+          </button>
+          <Lock class="pointer-events-none h-4 w-4 text-gold-500" aria-hidden="true" />
+        </div>
+      </div>
+      <p v-if="errors.password" role="alert" class="text-xs font-medium text-red-600">
+        {{ errors.password }}
+      </p>
+      <PasswordStrength :password="form.password" tone="light" />
+    </div>
+
+    <div class="space-y-1">
+      <label for="signup-confirm-password" class="block text-[13px] font-semibold text-navy-900">
+        Confirm password
+      </label>
+      <div class="relative flex items-center">
+        <input
+          id="signup-confirm-password"
+          ref="confirmPasswordRef"
+          v-model="form.confirm_password"
+          :type="showConfirmPassword ? 'text' : 'password'"
+          placeholder="Re-enter your password"
+          autocomplete="new-password"
+          required
+          :aria-invalid="Boolean(errors.confirm_password) || undefined"
+          class="w-full rounded-input border bg-navy-900/[0.04] py-2 pl-3.5 pr-16 text-[13px] text-navy-900 placeholder-navy-700/55 transition-colors focus:outline-none focus:ring-2 focus:ring-gold-500"
+          :class="errors.confirm_password ? 'border-red-500' : 'border-gold-500 hover:border-gold-hover'"
+          @blur="validateField('confirm_password')"
+        >
+        <div class="absolute right-3 flex items-center gap-1.5">
+          <button
+            type="button"
+            :aria-label="showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'"
+            class="rounded p-1 text-gold-500 hover:opacity-80"
+            @click="showConfirmPassword = !showConfirmPassword"
+          >
+            <EyeOff v-if="showConfirmPassword" class="h-4 w-4" aria-hidden="true" />
+            <Eye v-else class="h-4 w-4" aria-hidden="true" />
+          </button>
+          <Lock class="pointer-events-none h-4 w-4 text-gold-500" aria-hidden="true" />
+        </div>
+      </div>
+      <p v-if="errors.confirm_password" role="alert" class="text-xs font-medium text-red-600">
+        {{ errors.confirm_password }}
+      </p>
+    </div>
 
     <BaseCheckbox
       id="signup-terms"
       v-model="form.accept_terms"
+      tone="light"
       :error="errors.accept_terms"
     >
       I agree to Inkubify's
-      <NuxtLink to="/terms" class="font-medium text-gold-500 underline-offset-2 hover:underline">
+      <NuxtLink to="/terms" class="font-semibold text-navy-900 underline decoration-gold-500 underline-offset-2 hover:text-gold-500">
         Terms of Service
       </NuxtLink>
       and
-      <NuxtLink to="/privacy" class="font-medium text-gold-500 underline-offset-2 hover:underline">
+      <NuxtLink to="/privacy" class="font-semibold text-navy-900 underline decoration-gold-500 underline-offset-2 hover:text-gold-500">
         Privacy Policy
       </NuxtLink>.
     </BaseCheckbox>
 
-    <BaseButton
+    <button
       type="submit"
-      variant="primary"
-      size="lg"
-      block
-      :loading="submitting"
       :disabled="!isFormValid || submitting"
+      :aria-busy="submitting"
+      class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-btn border-2 border-gold-500 bg-navy-900 px-6 text-sm font-semibold text-snow-100 transition-colors hover:bg-navy-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 disabled:cursor-not-allowed disabled:opacity-50"
     >
-      Create account
-    </BaseButton>
+      <span v-if="submitting">Creating account...</span>
+      <span v-else>Register</span>
+    </button>
   </form>
 </template>

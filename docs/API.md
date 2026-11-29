@@ -1,6 +1,6 @@
 # API Contract — Inkubify Phase 1 (`/api/v1`)
 
-_Last updated: 2026-11-27_
+_Last updated: 2026-11-30_
 
 ## Common conventions
 - Base prefix: `/api/v1`.
@@ -9,13 +9,6 @@ _Last updated: 2026-11-27_
 - Validation is authoritative in FastAPI; frontend Zod validation provides immediate feedback.
 
 ## Endpoints
-
-### `POST /api/v1/auth/login`
-- Auth: None; rate-limited to 5 attempts/minute per IP.
-- Body: `{ "username": "founder_name", "password": "..." }`.
-- Behaviour: resolves the username privately on the server, then verifies the password through Supabase Auth. The API does not return the account email or expose a username-to-email lookup endpoint.
-- Response: Supabase `access_token`, `refresh_token`, `token_type`, and `expires_in`.
-- Errors: 401 invalid username/password; 403 email not verified; 422 invalid username format; 429 rate limit exceeded.
 
 ### `GET /api/v1/health`
 - Auth: None.
@@ -36,7 +29,7 @@ _Last updated: 2026-11-27_
 ### `PATCH /api/v1/profiles/me`
 - Auth: Bearer JWT.
 - Body: partial editable founder-profile fields; unknown fields are rejected.
-- Personal: `full_name`, `avatar_url`, `date_of_birth`, `gender`, `address`, `province`, `city`, `bio`, `preferred_language`.
+- Personal: `username` (editable until onboarding completes), `full_name`, `phone_e164` (Pakistani mobile normalized to `+923XXXXXXXXX`), `avatar_url`, `date_of_birth`, `gender`, `address`, `province`, `city`, `bio`.
 - Education/background: `education_level`, `field_of_study`, `occupation_status`, `prior_business`.
 - Skills/expertise: `other_skills`, `experience_level`, `experience_years`, `portfolio_url`, `linkedin_url`, `github_url`, `availability`.
 - Business interests: `business_category`, `business_model`, `target_audience`, free-text `primary_goal`, `expected_business_timeline`.

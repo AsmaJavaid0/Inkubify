@@ -15,8 +15,10 @@ test.describe('Inkubify Phase 1 smoke flow', () => {
 
     await page.getByRole('button', { name: 'Get started' }).click()
     await expect(page).toHaveURL(/\/signup/)
-    await expect(page.getByRole('heading', { name: 'Create your founder account' })).toBeVisible()
-    await expect(page.locator('#signup-country')).toBeDisabled()
+    await expect(page.getByRole('heading', { name: 'Registration' })).toBeVisible()
+    await expect(page.locator('#signup-username')).toHaveCount(0)
+    await expect(page.locator('#signup-phone')).toHaveCount(0)
+    await expect(page.locator('#signup-country')).toHaveCount(0)
   })
 
   test('full signup -> Mailpit verification -> profile wizard -> dashboard (requires local Supabase + Mailpit)', async ({
@@ -28,18 +30,14 @@ test.describe('Inkubify Phase 1 smoke flow', () => {
 
     const unique = Date.now()
     const email = `founder.${unique}@example.com`
-    const username = `founder_${String(unique).slice(-8)}`
-    const phone = `0300${String(unique).slice(-7)}`
 
     await page.goto('/signup')
     await page.getByLabel(/Full name/i).fill('Ayesha Siddiqui')
-    await page.getByLabel(/Username/i).fill(username)
     await page.getByLabel(/Email address/i).fill(email)
-    await page.getByLabel(/Mobile number/i).fill(phone)
     await page.getByLabel(/^Password/i).fill('StrongPass1')
     await page.getByLabel(/Confirm password/i).fill('StrongPass1')
     await page.getByRole('checkbox').check()
-    await page.getByRole('button', { name: 'Create account' }).click()
+    await page.getByRole('button', { name: 'Register' }).click()
 
     await expect(page).toHaveURL(/\/verify-email/)
 

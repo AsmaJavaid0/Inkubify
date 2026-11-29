@@ -37,10 +37,10 @@ def _build_profile_response(
 
     return ProfileResponse(
         id=str(row["id"]),
-        username=str(row["username"]),
+        username=str(row["username"]) if row.get("username") else None,
         full_name=row["full_name"],
         email=email,
-        phone_e164=row["phone_e164"],
+        phone_e164=row.get("phone_e164"),
         country_code=row["country_code"],
         avatar_url=row.get("avatar_url"),
         date_of_birth=row.get("date_of_birth"),
@@ -49,7 +49,6 @@ def _build_profile_response(
         province=row.get("province"),
         city=row.get("city"),
         bio=row.get("bio"),
-        preferred_language=row.get("preferred_language", "en"),
         education_level=row.get("education_level"),
         field_of_study=row.get("field_of_study"),
         occupation_status=row.get("occupation_status"),
@@ -163,7 +162,24 @@ def patch_my_profile(
     # Separate editable columns (user-JWT RLS update) from server-protected columns
     user_updates: dict[str, Any] = {}
     for key, val in raw_updates.items():
-        if key == "onboarding_step":
+        if key == "username":
+            existing_username = str(existing["username"]) if existing.get("username") else None
+            if existing.get("onboarding_status") == "completed" and val != existing_username:
+                raise ApiError(
+                    status_code=422,
+                    code="validation_error",
+                    message="Username cannot be changed after onboarding",
+                    fields={"username": "Username cannot be changed after onboarding"},
+                )
+            if val is None:
+                raise ApiError(
+                    status_code=422,
+                    code="validation_error",
+                    message="Username is required",
+                    fields={"username": "Username is required"},
+                )
+            user_updates["username"] = val
+        elif key == "onboarding_step":
             current_step = int(existing.get("onboarding_step", 1))
             if val is not None and val >= current_step:
                 user_updates["onboarding_step"] = val
@@ -171,7 +187,25 @@ def patch_my_profile(
             user_updates[key] = val
 
     if user_updates:
-        user_db.table("profiles").update(user_updates).eq("id", user.id).execute()
+        try:
+            user_db.table("profiles").update(user_updates).eq("id", user.id).execute()
+        except Exception as exc:
+            msg = str(exc).lower()
+            if "username" in msg and ("23505" in msg or "duplicate key" in msg or "unique" in msg):
+                raise ApiError(
+                    status_code=409,
+                    code="conflict",
+                    message="This username is already taken",
+                    fields={"username": "This username is already taken"},
+                ) from exc
+            if "23505" in msg or "duplicate key" in msg or "phone_e164" in msg:
+                raise ApiError(
+                    status_code=409,
+                    code="conflict",
+                    message="This mobile number is already in use",
+                    fields={"phone_e164": "This mobile number is already in use"},
+                ) from exc
+            raise
 
     merged = {**existing, **user_updates}
     new_completion = compute_profile_completion(merged, len(skills_rows))

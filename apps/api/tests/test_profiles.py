@@ -11,7 +11,7 @@ def test_patch_rejects_unknown_fields(client: TestClient) -> None:
     res = client.patch(
         "/api/v1/profiles/me",
         headers={"Authorization": f"Bearer {token}"},
-        json={"username": "hacked"},
+        json={"country_code": "US"},
     )
     assert res.status_code == 422
     assert res.json()["error"]["code"] == "validation_error"
@@ -49,12 +49,25 @@ def test_patch_rejects_business_model_for_category(client: TestClient) -> None:
     assert res.status_code == 422
 
 
+def test_patch_rejects_invalid_phone(client: TestClient) -> None:
+    token = make_test_token()
+    res = client.patch(
+        "/api/v1/profiles/me",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"phone_e164": "02112345678"},
+    )
+    assert res.status_code == 422
+    assert "phone_e164" in res.json()["error"]["fields"]
+
+
 def test_full_wizard_and_completion(client: TestClient) -> None:
     token = make_test_token()
     headers = {"Authorization": f"Bearer {token}"}
 
     res_fail = client.post("/api/v1/profiles/me/onboarding/complete", headers=headers)
     assert res_fail.status_code == 422
+    assert "username" in res_fail.json()["error"]["fields"]
+    assert "phone_e164" in res_fail.json()["error"]["fields"]
     assert "date_of_birth" in res_fail.json()["error"]["fields"]
     assert "skills" in res_fail.json()["error"]["fields"]
 
@@ -62,16 +75,19 @@ def test_full_wizard_and_completion(client: TestClient) -> None:
         "/api/v1/profiles/me",
         headers=headers,
         json={
+            "username": "asma_k",
             "full_name": "Asma Khan",
+            "phone_e164": "03001234567",
             "date_of_birth": "1998-05-15",
             "province": "Punjab",
             "city": "Lahore",
-            "preferred_language": "en",
             "bio": "Building an e-commerce store",
             "onboarding_step": 2,
         },
     )
     assert r1.status_code == 200
+    assert r1.json()["username"] == "asma_k"
+    assert r1.json()["phone_e164"] == "+923001234567"
     assert r1.json()["onboarding"]["status"] == "in_progress"
     assert r1.json()["onboarding"]["step"] == 2
 
@@ -134,15 +150,25 @@ def test_full_wizard_and_completion(client: TestClient) -> None:
     assert data["onboarding"]["completed_at"] is not None
     assert data["profile_completion"] == 100
 
+    # Username cannot be changed once onboarding is completed
+    r_locked = client.patch(
+        "/api/v1/profiles/me",
+        headers=headers,
+        json={"username": "new_name"},
+    )
+    assert r_locked.status_code == 422
+    assert "username" in r_locked.json()["error"]["fields"]
+
 
 def test_completion_formula_bounds() -> None:
-    empty = {"preferred_language": "en"}
-    assert compute_profile_completion(empty, 0) == 6
+    empty: dict[str, str] = {}
+    assert compute_profile_completion(empty, 0) == 0
     full_required = {
+        "username": "asma_k",
+        "phone_e164": "+923001234567",
         "date_of_birth": "1998-01-01",
         "province": "Punjab",
         "city": "Lahore",
-        "preferred_language": "en",
         "education_level": "bachelors",
         "occupation_status": "student",
         "prior_business": "none",

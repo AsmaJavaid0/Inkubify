@@ -4,6 +4,7 @@ from urllib.parse import urlparse
 
 USERNAME_REGEX = re.compile(r"^[a-z][a-z0-9_]{2,19}$")
 FULL_NAME_REGEX = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿ .'-]+$")
+PK_E164_REGEX = re.compile(r"^\+923\d{9}$")
 INSTAGRAM_HANDLE_REGEX = re.compile(r"^[A-Za-z0-9._]{1,30}$")
 CITY_REGEX = re.compile(r"^[A-Za-z0-9 .'-]{2,60}$")
 
@@ -168,6 +169,24 @@ def normalize_full_name(raw: str) -> str:
             "Full name may only contain letters, spaces, periods, apostrophes, and hyphens"
         )
     return collapsed
+
+
+def normalize_pakistani_phone(raw: str) -> str:
+    cleaned = re.sub(r"[\s\-()]", "", raw.strip())
+    if cleaned.startswith("0092"):
+        cleaned = f"+92{cleaned[4:]}"
+    elif cleaned.startswith("92") and not cleaned.startswith("+"):
+        cleaned = f"+{cleaned}"
+    elif cleaned.startswith("03") and len(cleaned) == 11:
+        cleaned = f"+92{cleaned[1:]}"
+    elif cleaned.startswith("3") and len(cleaned) == 10:
+        cleaned = f"+92{cleaned}"
+
+    if not PK_E164_REGEX.match(cleaned):
+        raise ValueError(
+            "Enter a valid Pakistani mobile number (e.g. 03001234567 or +923001234567)"
+        )
+    return cleaned
 
 
 def validate_date_of_birth(dob: date) -> date:

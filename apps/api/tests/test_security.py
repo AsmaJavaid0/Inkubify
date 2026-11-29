@@ -26,4 +26,4 @@ def test_valid_token_succeeds(client: TestClient) -> None:
     token = make_test_token()
     res = client.get("/api/v1/profiles/me", headers={"Authorization": f"Bearer {token}"})
     assert res.status_code == 200
-    assert res.json()["username"] == "asma_k"
+    assert res.json()["full_name"] == "Asma Khan"

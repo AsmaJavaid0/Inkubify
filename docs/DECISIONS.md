@@ -71,9 +71,21 @@
 - Decision: Extend the existing `public.profiles` row and existing `profile_skills` catalog/junction. Do not create a parallel profile table or a separate business profile in Phase 1. Keep the initial business categories limited to E-commerce and Technology-based businesses. E-commerce supports B2B, D2C, and Dropshipping; Technology-based supports B2B and B2C.
 - Consequences: Migration `0007_founder_profile_expansion.sql` adds the new fields and removes superseded fields. Age is derived from date of birth; financial/resource fields and external links remain optional. No Team Status field is included.
 
-## D-010 — Username-Based Login Without Email Disclosure
-- Date: 2026-11-27
+## D-010 — Email-Based Login & Onboarding Collection of Username and Phone
+- Date: 2026-11-28
+- Status: ACCEPTED (supersedes previous username-only login)
+- Context: The owner requested removing `username`, `phone`, and `country` from sign-up, switching login back to email + password, collecting `username` and `phone_e164` in Step 1 of the founder profile wizard, and updating existing migrations directly before reapplying them.
+- Decision:
+  - Sign-up collects `full_name`, `email`, and `password` (`country_code` defaults to `'PK'` in Postgres).
+  - Login authenticates directly with Supabase Auth via `email + password` (removing the custom `/api/v1/auth/login` endpoint).
+  - `0002_profiles.sql`, `0004_rls_policies.sql`, and `0005_new_user_trigger.sql` make `username` and `phone_e164` nullable at sign-up and editable during onboarding; `username` locks once `onboarding_status = 'completed'`.
+- Consequences: Minimal, friction-free sign-up and standard Supabase email auth with zero duplicate auth endpoints.
+
+## D-011 — Cross-Tab Email Verification Sync & Removal of Preferred Language
+- Date: 2026-11-30
 - Status: ACCEPTED
-- Context: The owner requires username + password login, while Supabase Auth authenticates using email + password.
-- Decision: The FastAPI login endpoint privately resolves a username to its Auth user, verifies credentials through Supabase Auth, and returns the Auth session. Never expose a public username-to-email lookup endpoint or return the account email from username resolution.
-- Consequences: Username login requires the API service-role key and is rate-limited. Supabase Auth remains the source of truth for password verification, email confirmation, and sessions.
+- Context: Clicking a verification link in external mail opens `/auth/confirm` in a new browser tab, leaving the original `/verify-email` tab behind. Additionally, the owner requested removing the `preferred_language` field from the onboarding flow.
+- Decision:
+  - Coordinate `/auth/confirm` and `/verify-email` via `BroadcastChannel` + `localStorage` fallback (`utils/authSync.ts`) and explicit `useSupabaseSession` / `useSupabaseUser` hydration so the original `/verify-email` tab redirects directly to `/onboarding/profile` (or `/dashboard`) while the confirmation tab attempts to close or displays a safe-to-close confirmation state.
+  - Add migration `0008_remove_preferred_language.sql` to drop `preferred_language` and `language_t`, and remove `preferred_language` from frontend/backend schemas and completion scoring.
+- Consequences: Single smooth verification handoff without duplicate app tabs (falling back gracefully when no original tab is open), and a cleaner Step 1 profile form without modifying previously applied migrations for the `preferred_language` removal.

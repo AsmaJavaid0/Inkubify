@@ -31,13 +31,15 @@ const businessModelOptions = computed(() => {
 })
 function handleCategoryChange(value: string) {
   draft.business_category = value as 'ecommerce' | 'technology_based' | ''
-  if (!businessModelOptions.value.some((option) => option.value === draft.business_model)) draft.business_model = ''
+  if (!businessModelOptions.value.some((option: { value: string }) => option.value === draft.business_model)) {
+    draft.business_model = ''
+  }
   delete errors.business_category
   delete errors.business_model
 }
 async function handleSave() {
   serverError.value = ''
-  for (const key of Object.keys(errors)) delete errors[key]
+  for (const key of Object.keys(errors)) Reflect.deleteProperty(errors, key)
   const parsed = stepGoalsSchema.safeParse({
     business_category: draft.business_category, business_model: draft.business_model,
     target_audience: draft.target_audience, primary_goal: draft.primary_goal,
@@ -81,7 +83,7 @@ async function handleSave() {
     <div v-if="serverError" role="alert" class="rounded-input border border-danger/50 bg-danger/10 px-3.5 py-2.5 text-sm text-danger">{{ serverError }}</div>
     <section class="space-y-4">
       <h3 class="text-sm font-semibold text-gold-500">Business Interests</h3>
-      <div class="grid gap-4 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
         <BaseSelect id="business-category" :model-value="draft.business_category" label="Business category" :options="BUSINESS_CATEGORY_OPTIONS" placeholder="Select a category" required :error="errors.business_category" @update:model-value="handleCategoryChange" />
         <BaseSelect id="business-model" v-model="draft.business_model" label="Business model" :options="businessModelOptions" placeholder="Select a model" :disabled="!draft.business_category" required :error="errors.business_model" />
       </div>
@@ -91,7 +93,7 @@ async function handleSave() {
     </section>
     <section class="space-y-4 border-t border-navy-border pt-5">
       <h3 class="text-sm font-semibold text-gold-500">Financial &amp; Resource Information</h3>
-      <div class="grid gap-4 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
         <BaseInput id="available-budget" v-model="draft.available_budget_pkr" type="number" min="0" max="1000000000000" label="Available budget (PKR)" placeholder="e.g. 100000" :error="errors.available_budget_pkr" />
         <BaseInput id="team-members" v-model="draft.team_members" type="number" min="0" max="100" label="Current team members" placeholder="Enter number (0 if solo)" :error="errors.team_members" />
       </div>

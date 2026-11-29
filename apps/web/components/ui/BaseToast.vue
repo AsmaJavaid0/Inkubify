@@ -6,7 +6,7 @@ const { toasts, remove } = useToast()
 
 const typeClasses: Record<ToastMessage['type'], string> = {
   success: 'border-success/40 bg-navy-700 text-snow-100',
-  error: 'border-danger/50 bg-navy-700 text-snow-100',
+  error: 'border-red-400 bg-red-600 text-snow-100',
   warning: 'border-warning/40 bg-navy-700 text-snow-100',
   info: 'border-gold-500/40 bg-navy-700 text-snow-100',
 }
@@ -28,7 +28,7 @@ const typeClasses: Record<ToastMessage['type'], string> = {
       <button
         type="button"
         aria-label="Dismiss notification"
-        class="shrink-0 rounded p-0.5 text-snow-muted hover:text-snow-100"
+        class="shrink-0 rounded p-0.5 text-gold-500 hover:opacity-80"
         @click="remove(item.id)"
       >
         <X class="h-4 w-4" aria-hidden="true" />

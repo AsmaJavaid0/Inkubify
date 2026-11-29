@@ -38,10 +38,10 @@ defineExpose({ focus: () => inputRef.value?.focus() })
     <template #default="{ describedBy, hasError }">
       <div
         class="flex items-stretch overflow-hidden rounded-input border bg-navy-700 transition-colors focus-within:ring-2 focus-within:ring-gold-500"
-        :class="hasError ? 'border-danger' : 'border-navy-border hover:border-snow-100/30'"
+        :class="hasError ? 'border-danger' : 'border-gold-500 hover:border-gold-hover'"
       >
         <span
-          class="inline-flex items-center border-r border-navy-border bg-navy-900/50 px-3 text-sm font-medium text-snow-100 select-none"
+          class="inline-flex shrink-0 items-center border-r border-gold-500/70 bg-navy-900/50 px-3 text-sm font-medium text-snow-100 select-none"
         >
           PK +92
         </span>
@@ -57,7 +57,7 @@ defineExpose({ focus: () => inputRef.value?.focus() })
           :required="props.required"
           :aria-invalid="hasError || undefined"
           :aria-describedby="describedBy"
-          class="w-full bg-transparent px-3.5 py-2.5 text-sm text-snow-100 placeholder-snow-100/40 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+          class="w-full min-w-0 bg-transparent px-3.5 py-2.5 text-sm text-snow-100 placeholder-snow-100/40 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
           @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
           @blur="emit('blur', $event)"
         >

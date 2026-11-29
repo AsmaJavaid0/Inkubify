@@ -8,27 +8,27 @@ const props = withDefaults(defineProps<AppLogoProps>(), {
 })
 
 const imageFailed = ref(false)
-const logoSrc = '/brand/logo.png'
+const logoSrc = '/brand/Inkubify.png'
 
 const sizeClasses: Record<NonNullable<AppLogoProps['size']>, string> = {
-  sm: 'h-9 px-2.5 py-1.5 rounded-[10px]',
-  md: 'h-12 px-3 py-2 rounded-[12px]',
-  lg: 'h-16 px-4 py-2.5 rounded-[14px]',
-  splash: 'h-28 px-5 py-3.5 rounded-[16px]',
+  sm: 'h-14',
+  md: 'h-24',
+  lg: 'h-32',
+  splash: 'h-48',
 }
 
 const markSizeClasses: Record<NonNullable<AppLogoProps['size']>, string> = {
-  sm: 'h-6 w-6',
-  md: 'h-8 w-8',
-  lg: 'h-11 w-11',
-  splash: 'h-20 w-20',
+  sm: 'h-12 w-12',
+  md: 'h-20 w-20',
+  lg: 'h-28 w-28',
+  splash: 'h-40 w-40',
 }
 </script>
 
 <template>
-  <!-- Logo rendered alone on a snow-100 rounded panel; never text beside it, never in a circle (§4.3) -->
+  <!-- Logo rendered alone without background, border, text beside it, or circle -->
   <div
-    class="inline-flex items-center justify-center bg-snow-100 shadow-sm select-none"
+    class="inline-flex items-center justify-center select-none"
     :class="sizeClasses[props.size]"
   >
     <img
@@ -38,7 +38,7 @@ const markSizeClasses: Record<NonNullable<AppLogoProps['size']>, string> = {
       class="h-full w-auto object-contain"
       @error="imageFailed = true"
     >
-    <!-- Clean vector fallback when /brand/logo.png is pending owner upload -->
+    <!-- Clean vector fallback when /brand/Inkubify.png fails to load -->
     <svg
       v-else
       :class="markSizeClasses[props.size]"

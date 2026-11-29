@@ -3,10 +3,10 @@
 
 create table public.profiles (
   id                      uuid primary key references auth.users(id) on delete cascade,
-  username                citext not null unique
-                            check (username::text ~ '^[a-z][a-z0-9_]{2,19}$'),
+  username                citext unique
+                            check (username is null or username::text ~ '^[a-z][a-z0-9_]{2,19}$'),
   full_name               text   not null check (char_length(full_name) between 2 and 60),
-  phone_e164              text   not null unique check (phone_e164 ~ '^\+923\d{9}$'),
+  phone_e164              text   unique check (phone_e164 is null or phone_e164 ~ '^\+923\d{9}$'),
   country_code            char(2) not null default 'PK' check (country_code = 'PK'),
 
   -- Step 1: personal

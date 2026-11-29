@@ -97,7 +97,7 @@ function setProficiency(skillId: number, proficiency: Proficiency) {
 
     <div class="relative">
       <Search
-        class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-snow-muted"
+        class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gold-500"
         aria-hidden="true"
       />
       <input
@@ -105,7 +105,7 @@ function setProficiency(skillId: number, proficiency: Proficiency) {
         type="search"
         aria-label="Search skills"
         placeholder="Search skills (e.g. Meta Ads, Web Development, Finance)..."
-        class="w-full rounded-input border border-navy-border bg-navy-900/50 py-2.5 pl-10 pr-4 text-sm text-snow-100 placeholder-snow-100/40 focus:outline-none focus:ring-2 focus:ring-gold-500"
+        class="w-full rounded-input border border-gold-500 bg-navy-900/50 py-2.5 pl-10 pr-4 text-sm text-snow-100 placeholder-snow-100/40 focus:outline-none focus:ring-2 focus:ring-gold-500"
       >
     </div>
 
@@ -133,7 +133,7 @@ function setProficiency(skillId: number, proficiency: Proficiency) {
           <button
             type="button"
             :aria-label="`Remove ${catalogById.get(item.skill_id)?.name ?? 'skill'}`"
-            class="rounded p-1 text-snow-muted hover:text-danger sm:hidden"
+            class="rounded p-1 text-gold-500 hover:text-danger sm:hidden"
             @click="toggleSkill(item.skill_id)"
           >
             <X class="h-4 w-4" aria-hidden="true" />
@@ -166,7 +166,7 @@ function setProficiency(skillId: number, proficiency: Proficiency) {
           <button
             type="button"
             :aria-label="`Remove ${catalogById.get(item.skill_id)?.name ?? 'skill'}`"
-            class="hidden rounded p-1 text-snow-muted hover:text-danger sm:inline-flex"
+            class="hidden rounded p-1 text-gold-500 hover:text-danger sm:inline-flex"
             @click="toggleSkill(item.skill_id)"
           >
             <X class="h-4 w-4" aria-hidden="true" />

@@ -32,7 +32,7 @@ onMounted(async () => {
 
 async function handleSave() {
   error.value = ''
-  for (const key of Object.keys(errors)) delete errors[key]
+  for (const key of Object.keys(errors)) Reflect.deleteProperty(errors, key)
   const parsed = stepSkillsSchema.safeParse({
     skills: draft.skills,
     other_skills: draft.other_skills,
@@ -82,11 +82,11 @@ async function handleSave() {
     <div v-if="loadingCatalog" class="py-8 text-center text-sm text-snow-muted">Loading skills catalog...</div>
     <SkillPicker v-else v-model="draft.skills" :catalog="profileStore.skillsCatalog" :error="errors.skills || error" />
     <BaseTextarea id="skills-other" v-model="draft.other_skills" label="Other skills" placeholder="Add skills not listed above, separated by commas..." :maxlength="1000" hint="Optional" :error="errors.other_skills" />
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
       <BaseSelect id="skills-level" v-model="draft.experience_level" label="Overall experience level" :options="[{value:'beginner',label:'Beginner'},{value:'intermediate',label:'Intermediate'},{value:'advanced',label:'Advanced'}]" placeholder="Select experience level" required :error="errors.experience_level" />
       <BaseInput id="skills-years" v-model="draft.experience_years" type="number" min="0" max="60" label="Years of experience" placeholder="e.g. 2" :error="errors.experience_years" />
     </div>
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
       <BaseInput id="skills-portfolio" v-model="draft.portfolio_url" type="url" label="Portfolio URL" placeholder="https://yourportfolio.com" :error="errors.portfolio_url" />
       <BaseInput id="skills-linkedin" v-model="draft.linkedin_url" type="url" label="LinkedIn profile" placeholder="https://linkedin.com/in/your-name" :error="errors.linkedin_url" />
       <BaseInput id="skills-github" v-model="draft.github_url" type="url" label="GitHub profile" placeholder="https://github.com/username" :error="errors.github_url" />

@@ -11,15 +11,18 @@
 
   /* Derived tints/shades computed strictly from the four brand colours */
   --color-navy-border: color-mix(in srgb, var(--color-snow-100) 14%, var(--color-navy-700));
-  --color-navy-elevated: color-mix(in srgb, var(--color-snow-100) 5%, var(--color-navy-700));
+  --color-navy-elevated: color-mix(in srgb, var(--color-snow-100) 10%, var(--color-navy-700));
   --color-snow-muted: color-mix(in srgb, var(--color-snow-100) 72%, var(--color-navy-900));
   --color-gold-hover: color-mix(in srgb, var(--color-gold-500) 88%, var(--color-snow-100));
   --color-gold-tint: color-mix(in srgb, var(--color-gold-500) 16%, transparent);
 
   /* Accessible functional state colours */
   --color-danger: #F87171;
+  --color-danger-rgb: 248 113 113;
   --color-success: #34D399;
+  --color-success-rgb: 52 211 153;
   --color-warning: #FBBF24;
+  --color-warning-rgb: 251 191 36;
 }
 
 html,
@@ -46,4 +49,13 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+.bg-wave-backdrop {
+  background-color: var(--color-snow-100);
+  background-image: url('/brand/background2.png');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
 }

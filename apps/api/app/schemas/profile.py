@@ -12,7 +12,6 @@ from app.schemas.common import (
     BusinessTimelineEnum,
     EducationEnum,
     GenderEnum,
-    LanguageEnum,
     OccupationEnum,
     OnboardingStatusEnum,
     PriorBusinessEnum,
@@ -22,6 +21,8 @@ from app.schemas.common import (
 )
 from app.utils.validators import (
     normalize_full_name,
+    normalize_pakistani_phone,
+    normalize_username,
     validate_date_of_birth,
     validate_linkedin_url,
     validate_province_and_city,
@@ -44,7 +45,9 @@ def _normalize_http_url(value: str | None, field_name: str) -> str | None:
 class ProfilePatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    username: str | None = None
     full_name: str | None = None
+    phone_e164: str | None = None
     avatar_url: str | None = None
     date_of_birth: date | None = None
     gender: GenderEnum | None = None
@@ -52,7 +55,6 @@ class ProfilePatchRequest(BaseModel):
     province: str | None = None
     city: str | None = None
     bio: str | None = None
-    preferred_language: LanguageEnum | None = None
 
     education_level: EducationEnum | None = None
     field_of_study: str | None = None
@@ -80,10 +82,30 @@ class ProfilePatchRequest(BaseModel):
 
     onboarding_step: int | None = Field(default=None, ge=1, le=5)
 
+    @field_validator("username")
+    @classmethod
+    def check_username(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Username is required")
+        return normalize_username(cleaned)
+
     @field_validator("full_name")
     @classmethod
     def check_full_name(cls, value: str | None) -> str | None:
         return normalize_full_name(value) if value is not None else None
+
+    @field_validator("phone_e164")
+    @classmethod
+    def check_phone_e164(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            return None
+        return normalize_pakistani_phone(cleaned)
 
     @field_validator("avatar_url")
     @classmethod
@@ -178,7 +200,8 @@ class ProfilePatchRequest(BaseModel):
     @classmethod
     def check_github_url(cls, value: str | None) -> str | None:
         cleaned = _normalize_http_url(value, "GitHub URL")
-        if cleaned and (urlparse(cleaned).hostname or "").lower() not in ("github.com", "www.github.com"):
+        host = (urlparse(cleaned).hostname or "").lower() if cleaned else ""
+        if cleaned and host not in ("github.com", "www.github.com"):
             raise ValueError("GitHub URL must point to github.com")
         return cleaned
 
@@ -239,10 +262,10 @@ class OnboardingInfo(BaseModel):
 
 class ProfileResponse(BaseModel):
     id: str
-    username: str
+    username: str | None = None
     full_name: str
     email: str | None = None
-    phone_e164: str
+    phone_e164: str | None = None
     country_code: str
     avatar_url: str | None = None
     date_of_birth: date | None = None
@@ -251,7 +274,6 @@ class ProfileResponse(BaseModel):
     province: str | None = None
     city: str | None = None
     bio: str | None = None
-    preferred_language: LanguageEnum
     education_level: EducationEnum | None = None
     field_of_study: str | None = None
     occupation_status: OccupationEnum | None = None

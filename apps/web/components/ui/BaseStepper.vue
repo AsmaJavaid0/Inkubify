@@ -57,7 +57,7 @@ function isClickable(stepNumber: number): boolean {
             <span v-else>{{ step.number }}</span>
           </span>
           <span
-            class="hidden text-xs font-medium sm:inline"
+            class="hidden whitespace-nowrap text-xs font-medium xl:inline"
             :class="
               step.number === props.currentStep
                 ? 'text-gold-500'

@@ -40,11 +40,6 @@ class GenderEnum(StrEnum):
     prefer_not_to_say = "prefer_not_to_say"
 
 
-class LanguageEnum(StrEnum):
-    en = "en"
-    ur = "ur"
-
-
 class EducationEnum(StrEnum):
     matric_olevels = "matric_olevels"
     intermediate_alevels = "intermediate_alevels"

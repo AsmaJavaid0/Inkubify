@@ -11,9 +11,12 @@ begin
   insert into public.profiles (id, username, full_name, phone_e164, country_code)
   values (
     new.id,
-    lower(trim(coalesce(new.raw_user_meta_data->>'username', ''))),
-    regexp_replace(trim(coalesce(new.raw_user_meta_data->>'full_name', '')), '\s+', ' ', 'g'),
-    trim(coalesce(new.raw_user_meta_data->>'phone', '')),
+    nullif(lower(trim(coalesce(new.raw_user_meta_data->>'username', ''))), ''),
+    coalesce(
+      nullif(regexp_replace(trim(coalesce(new.raw_user_meta_data->>'full_name', '')), '\s+', ' ', 'g'), ''),
+      'Founder'
+    ),
+    nullif(trim(coalesce(new.raw_user_meta_data->>'phone', '')), ''),
     'PK'
   );
   return new;

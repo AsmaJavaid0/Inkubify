@@ -1,10 +1,10 @@
 # Architecture — Inkubify Phase 1
 
-_Last updated: 2026-11-27_
+_Last updated: 2026-11-30_
 
 ## 1. System Overview
 
-Inkubify is a Pakistan-only founder roadmap platform. Phase 1 covers splash/welcome screens, email+password sign-up with verification, username login/password-reset, and a multi-step founder profile wizard.
+Inkubify is a Pakistan-only founder roadmap platform. Phase 1 covers splash/welcome screens, email+password sign-up and login with cross-tab email verification, password reset, and a 5-step founder profile wizard.
 
 ```
 ┌───────────────────────────┐        ┌──────────────────────────────┐
@@ -25,28 +25,28 @@ Inkubify is a Pakistan-only founder roadmap platform. Phase 1 covers splash/welc
 
 - `apps/web/` — Nuxt 3 frontend (TypeScript strict, Tailwind CSS, Pinia, VeeValidate + Zod, `@nuxtjs/supabase`).
 - `apps/api/` — FastAPI backend (`/api/v1`), Pydantic v2 validation, JWT verification, profile & catalog services.
-- `supabase/` — SQL migrations (`0001`–`0007`), skills catalog `seed.sql`, `config.toml`, email templates.
+- `supabase/` — SQL migrations (`0001`–`0008`), skills catalog `seed.sql`, `config.toml`, email templates.
 - `docs/` — Living project documentation (`PROGRESS.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `API.md`, `DATABASE.md`, `design/`).
 
 ## 3. Auth Flow
 
-1. Sign-up, email verification, password reset, and password updates use Supabase Auth.
-2. Login accepts username + password. FastAPI privately resolves the username to its Auth user, then verifies the password through Supabase Auth and returns session tokens. No public username-to-email lookup is exposed.
-3. On `signUp`, user metadata (`username`, `full_name`, `phone`, `country_code: 'PK'`) triggers Postgres `handle_new_user()` to insert into `public.profiles`.
-4. Email confirmation sends the user to `/auth/confirm` which completes PKCE/OTP verification and triggers route guard redirection.
-5. For API requests, `useApi.ts` attaches `Authorization: Bearer <access_token>`, refreshing once on `401`.
-6. FastAPI verifies the JWT (JWKS or HS256), validates `exp`, `aud == "authenticated"`, and `iss`, and scopes Supabase DB calls to the user's JWT so RLS remains active.
+1. Sign-up (`full_name`, `email`, `password`), login (`email`, `password`), email verification, password reset, and password updates use Supabase Auth directly.
+2. On `signUp`, user metadata (`full_name`, `country_code: 'PK'`) triggers Postgres `handle_new_user()` to insert into `public.profiles` with `username` and `phone_e164` nullable until Step 1 of onboarding. `signUp` also surfaces duplicate confirmed accounts (`identities: []`), email rate limits, and SMTP failures cleanly.
+3. Email confirmation sends the user to `/auth/confirm`, which completes PKCE/OTP verification and notifies any open `/verify-email` tab via `utils/authSync.ts` (`BroadcastChannel` + `localStorage` fallback). The original tab hydrates `useSupabaseSession` / `useSupabaseUser` and redirects straight to `/onboarding/profile` (or `/dashboard`) so the user is not forced through a duplicate app tab.
+4. For API requests, `useApi.ts` attaches `Authorization: Bearer <access_token>`, refreshing once on `401`.
+5. FastAPI verifies the JWT (JWKS or HS256), validates `exp`, `aud == "authenticated"`, and `iss`, and scopes Supabase DB calls to the user's JWT so RLS remains active.
 
 ## 4. Profile Wizard Data Flow
 
+- `/onboarding/profile` (`layouts/onboarding.vue`) and `/profile` (`layouts/default.vue`) lock the viewport shell (`overflow-hidden`) with `.bg-wave-backdrop` (`/brand/background2.png`), a fixed top-left `AppLogo`, and a scrollable `<main>` region using a responsive 12-column grid (`col-span-12 md:col-span-6 md:col-start-4` — 3 columns left, 6 center, 3 right).
 - On entering `/onboarding/profile`, the profile store loads `GET /api/v1/profiles/me` and `catalog/skills`.
 - The wizard contains Personal Information, Education & Background, Skills & Expertise, Business & Resources, and Review & Finish.
 - Each step saves through `PATCH /api/v1/profiles/me`; catalog skills use `PUT /api/v1/profiles/me/skills`.
 - Avatar upload remains in Supabase Storage (`avatars/{user_id}/avatar.<ext>`).
-- Finish calls `POST /api/v1/profiles/me/onboarding/complete`, which re-validates required fields server-side.
+- Finish calls `POST /api/v1/profiles/me/onboarding/complete`, which re-validates required fields server-side and locks `username`.
 
 ### Profile completion calculation (`services/completion.py`)
-- Personal information: 25 points (date of birth, province, city, preferred language).
+- Personal information: 25 points (username, mobile number, date of birth, province, city).
 - Education/background: 15 points (education, occupation, prior business experience).
 - Skills/expertise: 20 points (catalog or custom skills, experience level, availability).
 - Business interests: 40 points (business category, compatible model, primary goal, expected timeline).
@@ -56,8 +56,8 @@ Inkubify is a Pakistan-only founder roadmap platform. Phase 1 covers splash/welc
 ## 5. Design Tokens and Component Inventory
 
 - Brand tokens: `navy-900` (`#142535`), `navy-700` (`#23384B`), `snow-100` (`#F7F7F7`), `gold-500` (`#C19829`).
-- Functional tokens: `danger`, `success`, `warning`.
-- Brand component: `components/brand/AppLogo.vue` (`sm | md | lg | splash`).
+- Functional tokens: `danger`, `success`, `warning` (with RGB alpha CSS custom properties `--color-*-rgb`).
+- Brand assets & logo: `components/brand/AppLogo.vue` (`sm | md | lg | splash`) rendering `/brand/Inkubify.png`; `/brand/Background.png` on split `/login` and `/signup` cards (`AuthSplitCard.vue`); `/brand/background2.png` (`.bg-wave-backdrop`) on all other screens.
 - UI Kit (`components/ui/`): `BaseButton`, `BaseInput`, `BasePasswordInput`, `BasePhoneInput`, `BaseSelect`, `BaseTextarea`, `BaseCheckbox`, `BaseChipSelect`, `BaseStepper`, `BaseAvatarUpload`, `BaseToast`, `FormField`, `SearchableMultiSelect`.
 
 ## 6. Route Map and Guard Rules
@@ -83,6 +83,5 @@ See root `README.md` and `.env.example` files in root, `apps/web/`, and `apps/ap
 ## 9. Known Limitations / Tech Debt
 
 - Phase 1 captures founder information, skills, business interests, and available resources. A separate business profile (`/business/*`) remains reserved for Phase 2.
-- `apps/web/public/brand/logo.png` is pending owner upload (`AppLogo.vue` renders a brand-compliant SVG fallback until `logo.png` is added).
-- Hosted Supabase project (`auzcprvfomcolgrshzba`) requires applying `supabase/migrations/0001`–`0007` + `supabase/seed.sql` and setting `SUPABASE_SERVICE_ROLE_KEY` in `apps/api/.env` for live username checks and profile writes.
-- Email confirmation & SMTP rely on Supabase project settings.
+- Hosted Supabase project (`auzcprvfomcolgrshzba`) requires applying `supabase/migrations/0001`–`0008` + `supabase/seed.sql` and setting `SUPABASE_SERVICE_ROLE_KEY` in `apps/api/.env` for live username checks and profile writes.
+- Reliable Gmail verification email delivery beyond Supabase's built-in 2/hour limit requires configuring Custom SMTP (e.g., Resend or Gmail App Password) and Redirect URLs (`http://localhost:3000/auth/confirm`) in the Supabase Dashboard.

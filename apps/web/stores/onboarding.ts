@@ -4,13 +4,14 @@ import type { Proficiency, UserProfile } from '~/types/api'
 export interface WizardDraft {
   avatar_url: string | null
   full_name: string
+  username: string
+  phone_e164: string
   date_of_birth: string
   gender: string | null
   address: string
   province: string
   city: string
   bio: string
-  preferred_language: 'en' | 'ur'
   education_level: string
   field_of_study: string
   occupation_status: string
@@ -35,8 +36,8 @@ export interface WizardDraft {
 }
 function emptyDraft(): WizardDraft {
   return {
-    avatar_url: null, full_name: '', date_of_birth: '', gender: null, address: '',
-    province: '', city: '', bio: '', preferred_language: 'en',
+    avatar_url: null, full_name: '', username: '', phone_e164: '', date_of_birth: '', gender: null, address: '',
+    province: '', city: '', bio: '',
     education_level: '', field_of_study: '', occupation_status: '', prior_business: '',
     skills: [], other_skills: '', experience_level: '', experience_years: '',
     portfolio_url: '', linkedin_url: '', github_url: '', availability: '',
@@ -51,9 +52,13 @@ export const useOnboardingStore = defineStore('onboarding', () => {
   function hydrateFromProfile(p: UserProfile) {
     currentStep.value = Math.min(5, Math.max(1, p.onboarding.step || 1))
     draft.value = {
-      avatar_url: p.avatar_url, full_name: p.full_name ?? '', date_of_birth: p.date_of_birth ?? '',
+      avatar_url: p.avatar_url,
+      full_name: p.full_name ?? '',
+      username: p.username ?? '',
+      phone_e164: p.phone_e164 ? p.phone_e164.replace(/^\+92/, '') : '',
+      date_of_birth: p.date_of_birth ?? '',
       gender: p.gender ?? null, address: p.address ?? '', province: p.province ?? '',
-      city: p.city ?? '', bio: p.bio ?? '', preferred_language: p.preferred_language ?? 'en',
+      city: p.city ?? '', bio: p.bio ?? '',
       education_level: p.education_level ?? '', field_of_study: p.field_of_study ?? '',
       occupation_status: p.occupation_status ?? '', prior_business: p.prior_business ?? '',
       skills: p.skills.map((s) => ({ skill_id: s.skill_id, proficiency: s.proficiency })),

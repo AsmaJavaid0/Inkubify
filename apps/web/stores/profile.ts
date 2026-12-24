@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import type { SkillCatalogItem, UserProfile } from '~/types/api'
+import { ApiClientError } from '~/utils/errors'
 
 export const useProfileStore = defineStore('profile', () => {
   const { request } = useApi()
@@ -9,6 +10,9 @@ export const useProfileStore = defineStore('profile', () => {
   const loading = ref(false)
   const loaded = ref(false)
   const error = ref<string | null>(null)
+  const errorStatus = ref<number | null>(null)
+  let inFlightFetch: Promise<UserProfile | null> | null = null
+  let fetchSequence = 0
 
   const isOnboardingCompleted = computed(
     () => profile.value?.onboarding.status === 'completed',
@@ -22,19 +26,39 @@ export const useProfileStore = defineStore('profile', () => {
     if (loaded.value && !force && profile.value) {
       return profile.value
     }
+    if (inFlightFetch && !force) {
+      return inFlightFetch
+    }
+
     loading.value = true
     error.value = null
-    try {
-      const data = await request<UserProfile>('/profiles/me', { method: 'GET' })
-      profile.value = data
-      loaded.value = true
-      return data
-    } catch (err: unknown) {
-      error.value = err instanceof Error ? err.message : 'Failed to load profile'
-      return null
-    } finally {
-      loading.value = false
-    }
+    errorStatus.value = null
+    const requestId = ++fetchSequence
+
+    const task = (async () => {
+      try {
+        const data = await request<UserProfile>('/profiles/me', { method: 'GET' })
+        if (requestId === fetchSequence) {
+          profile.value = data
+          loaded.value = true
+        }
+        return data
+      } catch (err: unknown) {
+        if (requestId === fetchSequence) {
+          error.value = err instanceof Error ? err.message : 'Failed to load profile'
+          errorStatus.value = err instanceof ApiClientError ? err.status : null
+        }
+        return null
+      } finally {
+        if (requestId === fetchSequence) {
+          loading.value = false
+          inFlightFetch = null
+        }
+      }
+    })()
+
+    inFlightFetch = task
+    return task
   }
 
   async function fetchSkillsCatalog(): Promise<SkillCatalogItem[]> {
@@ -76,9 +100,12 @@ export const useProfileStore = defineStore('profile', () => {
   }
 
   function reset() {
+    fetchSequence += 1
     profile.value = null
     loaded.value = false
     error.value = null
+    errorStatus.value = null
+    inFlightFetch = null
   }
 
   return {
@@ -87,6 +114,7 @@ export const useProfileStore = defineStore('profile', () => {
     loading,
     loaded,
     error,
+    errorStatus,
     isOnboardingCompleted,
     firstName,
     fetchProfile,

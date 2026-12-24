@@ -52,8 +52,22 @@ export default defineNuxtRouteMiddleware(async (to) => {
     return
   }
 
+  // Defer API profile checks to the client to avoid SSR/client hydration mismatches
+  // and duplicate /profiles/me requests during initial page load.
+  if (import.meta.server) {
+    return
+  }
+
+  const supabase = useSupabaseClient()
   const profileStore = useProfileStore()
   const profile = await profileStore.fetchProfile()
+
+  // Clear stale sessions (e.g., JWT for a deleted or invalidated auth user) cleanly.
+  if (!profile && profileStore.errorStatus === 401) {
+    await supabase.auth.signOut()
+    profileStore.reset()
+    return navigateTo('/login')
+  }
 
   // If profile could not be fetched yet (e.g. offline/API down), allow current onboarding/dashboard
   // page to render its error & retry UI cleanly rather than looping redirects.

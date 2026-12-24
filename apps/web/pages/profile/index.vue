@@ -7,18 +7,25 @@ import BaseButton from '~/components/ui/BaseButton.vue'
 import { useOnboardingStore } from '~/stores/onboarding'
 import { useProfileStore } from '~/stores/profile'
 
+const supabase = useSupabaseClient()
 const profileStore = useProfileStore()
 const onboarding = useOnboardingStore()
 
 const loading = ref(true)
 const errorMsg = ref('')
 
-async function loadProfile() {
+async function loadProfile(force = false) {
   loading.value = true
   errorMsg.value = ''
   try {
-    const p = await profileStore.fetchProfile(true)
+    const p = await profileStore.fetchProfile(force)
     if (!p) {
+      if (profileStore.errorStatus === 401) {
+        await supabase.auth.signOut()
+        profileStore.reset()
+        await navigateTo('/login', { replace: true })
+        return
+      }
       errorMsg.value = profileStore.error || 'Unable to load profile.'
       return
     }
@@ -28,7 +35,9 @@ async function loadProfile() {
   }
 }
 
-onMounted(loadProfile)
+onMounted(() => {
+  void loadProfile(false)
+})
 </script>
 
 <template>
@@ -55,7 +64,7 @@ onMounted(loadProfile)
 
     <div v-else-if="errorMsg" class="space-y-3 rounded-card border border-danger/50 bg-navy-700 p-6 text-center">
       <p class="text-sm text-danger">{{ errorMsg }}</p>
-      <BaseButton variant="primary" @click="loadProfile">Retry</BaseButton>
+      <BaseButton variant="primary" @click="loadProfile(true)">Retry</BaseButton>
     </div>
 
     <template v-else>

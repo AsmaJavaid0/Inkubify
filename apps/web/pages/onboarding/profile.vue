@@ -14,18 +14,25 @@ definePageMeta({ layout: 'onboarding' })
 
 const route = useRoute()
 const router = useRouter()
+const supabase = useSupabaseClient()
 const profileStore = useProfileStore()
 const onboarding = useOnboardingStore()
 
 const loadError = ref('')
 const loading = ref(true)
 
-async function loadWizardState() {
+async function loadWizardState(force = false) {
   loading.value = true
   loadError.value = ''
   try {
-    const profile = await profileStore.fetchProfile(true)
+    const profile = await profileStore.fetchProfile(force)
     if (!profile) {
+      if (profileStore.errorStatus === 401) {
+        await supabase.auth.signOut()
+        profileStore.reset()
+        await navigateTo('/login', { replace: true })
+        return
+      }
       loadError.value = profileStore.error || 'Could not load your profile. Please retry.'
       return
     }
@@ -43,7 +50,9 @@ async function loadWizardState() {
   }
 }
 
-onMounted(loadWizardState)
+onMounted(() => {
+  void loadWizardState(false)
+})
 
 function goToStep(step: number) {
   const maxAllowed = Math.max(onboarding.currentStep, profileStore.profile?.onboarding.step || 1)
@@ -68,7 +77,7 @@ const maxCompletedStep = computed(() => profileStore.profile?.onboarding.step ??
       class="space-y-4 rounded-card border border-danger/50 bg-navy-700 p-6 text-center"
     >
       <p class="text-sm text-danger">{{ loadError }}</p>
-      <BaseButton variant="primary" @click="loadWizardState">
+      <BaseButton variant="primary" @click="loadWizardState(true)">
         Retry
       </BaseButton>
     </div>

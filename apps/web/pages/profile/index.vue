@@ -32,19 +32,24 @@ onMounted(loadProfile)
 </script>
 
 <template>
-  <div class="mx-auto max-w-3xl space-y-6">
+  <div class="grid w-full grid-cols-12">
+    <div class="col-span-12 space-y-6 md:col-span-6 md:col-start-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-2xl font-bold text-snow-100">Founder Profile</h1>
+        <p class="text-sm text-snow-muted">
+          Username (<span class="font-medium text-snow-100">@{{ profileStore.profile?.username }}</span>)
+          and phone number cannot be changed here.
+        </p>
       </div>
 
-      <div v-if="profileStore.profile" class="rounded-input border border-navy-border bg-navy-700 px-4 py-2 text-right">
+      <div v-if="profileStore.profile" class="rounded-input border border-gold-500 bg-navy-900 px-4 py-2 text-right">
         <p class="text-xs text-snow-muted">Completion</p>
         <p class="text-sm font-bold text-gold-500">{{ profileStore.profile.profile_completion }}%</p>
       </div>
     </div>
 
-    <div v-if="loading" class="rounded-card border border-navy-border bg-navy-700 p-8 text-center text-sm text-snow-muted">
+    <div v-if="loading" class="rounded-card border border-gold-500 bg-navy-700 p-8 text-center text-sm text-snow-muted">
       Loading your profile...
     </div>
 
@@ -54,25 +59,26 @@ onMounted(loadProfile)
     </div>
 
     <template v-else>
-      <section class="space-y-4 rounded-card border border-navy-border bg-navy-700 p-6">
+      <section class="space-y-4 rounded-card border border-gold-500 bg-navy-700 p-6">
         <h2 class="text-lg font-semibold text-gold-500">Personal details</h2>
         <StepPersonal mode="edit" />
       </section>
 
-      <section class="space-y-4 rounded-card border border-navy-border bg-navy-700 p-6">
+      <section class="space-y-4 rounded-card border border-gold-500 bg-navy-700 p-6">
         <h2 class="text-lg font-semibold text-gold-500">Education &amp; background</h2>
         <StepBackground mode="edit" />
       </section>
 
-      <section class="space-y-4 rounded-card border border-navy-border bg-navy-700 p-6">
+      <section class="space-y-4 rounded-card border border-gold-500 bg-navy-700 p-6">
         <h2 class="text-lg font-semibold text-gold-500">Skills &amp; expertise</h2>
         <StepSkills mode="edit" />
       </section>
 
-      <section class="space-y-4 rounded-card border border-navy-border bg-navy-700 p-6">
+      <section class="space-y-4 rounded-card border border-gold-500 bg-navy-700 p-6">
         <h2 class="text-lg font-semibold text-gold-500">Business interests &amp; resources</h2>
         <StepGoals mode="edit" />
       </section>
     </template>
+    </div>
   </div>
 </template>

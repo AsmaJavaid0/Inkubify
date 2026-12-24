@@ -11,11 +11,6 @@ export const GENDER_OPTIONS: OptionItem[] = [
   { value: 'prefer_not_to_say', label: 'Prefer not to say' },
 ]
 
-export const LANGUAGE_OPTIONS: OptionItem<'en' | 'ur'>[] = [
-  { value: 'en', label: 'English' },
-  { value: 'ur', label: 'Urdu (اردو)' },
-]
-
 export const EDUCATION_OPTIONS: OptionItem[] = [
   { value: 'matric_olevels', label: 'Matric / O-Levels' },
   { value: 'intermediate_alevels', label: 'Intermediate / A-Levels' },

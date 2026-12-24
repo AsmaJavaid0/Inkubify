@@ -144,9 +144,9 @@ def fake_store() -> dict[str, list[dict[str, Any]]]:
         "profiles": [
             {
                 "id": "11111111-1111-1111-1111-111111111111",
-                "username": "asma_k",
+                "username": None,
                 "full_name": "Asma Khan",
-                "phone_e164": "+923001234567",
+                "phone_e164": None,
                 "country_code": "PK",
                 "avatar_url": None,
                 "date_of_birth": None,
@@ -155,7 +155,6 @@ def fake_store() -> dict[str, list[dict[str, Any]]]:
                 "province": None,
                 "city": None,
                 "bio": None,
-                "preferred_language": "en",
                 "education_level": None,
                 "field_of_study": None,
                 "occupation_status": None,

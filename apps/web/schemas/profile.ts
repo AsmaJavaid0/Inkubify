@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import { PROVINCES, PROVINCE_CITIES, type Province } from '~/constants/geo'
+import { usernameSchema } from '~/schemas/auth'
+import { normalizePakistaniPhone } from '~/utils/phone'
 
 const CITY_REGEX = /^[A-Za-z0-9 .'-]{2,60}$/
 const FULL_NAME_REGEX = /^[A-Za-zÀ-ÖØ-öø-ÿ .'-]+$/
@@ -33,6 +35,15 @@ function validHttpUrl(raw: string): boolean {
 
 export const stepPersonalSchema = z.object({
   full_name: z.string().trim().min(2).max(60).regex(FULL_NAME_REGEX, 'Enter a valid full name'),
+  username: usernameSchema,
+  phone_e164: z
+    .string()
+    .trim()
+    .min(1, 'Mobile number is required')
+    .transform((v) => normalizePakistaniPhone(v) ?? '')
+    .refine((v) => v.length > 0, {
+      message: 'Enter a valid Pakistani mobile number (e.g. 03001234567 or +923001234567)',
+    }),
   avatar_url: z.string().nullable().optional(),
   date_of_birth: z.string().min(1, 'Date of birth is required')
     .refine((v) => v >= '1930-01-01', 'Date of birth cannot be before 1930')
@@ -45,7 +56,6 @@ export const stepPersonalSchema = z.object({
     .refine((v) => v.toLowerCase() !== 'other', 'Please enter your city name')
     .refine((v) => CITY_REGEX.test(v), 'Please enter a valid city name'),
   bio: z.string().max(280).nullable().optional(),
-  preferred_language: z.enum(['en', 'ur']).default('en'),
 }).superRefine((data, ctx) => {
   const cityLower = data.city.toLowerCase()
   for (const [prov, cities] of Object.entries(PROVINCE_CITIES) as [Province, readonly string[]][]) {

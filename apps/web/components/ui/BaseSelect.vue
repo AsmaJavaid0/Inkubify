@@ -56,7 +56,7 @@ defineExpose({ focus: () => selectRef.value?.focus() })
           :aria-describedby="describedBy"
           class="w-full appearance-none rounded-input border bg-navy-700 py-2.5 pl-3.5 pr-10 text-sm text-snow-100 transition-colors focus:outline-none focus:ring-2 focus:ring-gold-500 disabled:cursor-not-allowed disabled:opacity-60"
           :class="[
-            hasError ? 'border-danger' : 'border-navy-border hover:border-snow-100/30',
+            hasError ? 'border-danger' : 'border-gold-500 hover:border-gold-hover',
             !props.modelValue ? 'text-snow-100/50' : '',
           ]"
           @change="emit('update:modelValue', ($event.target as HTMLSelectElement).value)"
@@ -75,7 +75,7 @@ defineExpose({ focus: () => selectRef.value?.focus() })
           </option>
         </select>
         <ChevronDown
-          class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-snow-muted"
+          class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gold-500"
           aria-hidden="true"
         />
       </div>

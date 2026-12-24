@@ -4,11 +4,13 @@ interface Props {
   modelValue: boolean
   error?: string
   disabled?: boolean
+  tone?: 'dark' | 'light'
 }
 
 const props = withDefaults(defineProps<Props>(), {
   error: '',
   disabled: false,
+  tone: 'dark',
 })
 
 const emit = defineEmits<{
@@ -20,8 +22,11 @@ const emit = defineEmits<{
   <div class="space-y-1">
     <label
       :for="props.id"
-      class="flex cursor-pointer items-start gap-3 text-sm text-snow-100"
-      :class="{ 'cursor-not-allowed opacity-60': props.disabled }"
+      class="flex cursor-pointer items-start gap-3 text-sm"
+      :class="[
+        props.tone === 'light' ? 'text-navy-700' : 'text-snow-100',
+        { 'cursor-not-allowed opacity-60': props.disabled },
+      ]"
     >
       <input
         :id="props.id"

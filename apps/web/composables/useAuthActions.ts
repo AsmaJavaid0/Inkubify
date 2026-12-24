@@ -1,36 +1,33 @@
 import { useProfileStore } from '~/stores/profile'
 import { useOnboardingStore } from '~/stores/onboarding'
 import { mapAuthErrorMessage } from '~/utils/errors'
-import { normalizePakistaniPhone } from '~/utils/phone'
 
 export function useAuthActions() {
   const supabase = useSupabaseClient()
   const config = useRuntimeConfig()
   const profileStore = useProfileStore()
   const onboardingStore = useOnboardingStore()
-  const { request } = useApi()
+
+  function getSiteOrigin() {
+    if (import.meta.client && typeof window !== 'undefined' && window.location?.origin) {
+      return window.location.origin.replace(/\/$/, '')
+    }
+    return (config.public.siteUrl as string).replace(/\/$/, '')
+  }
 
   async function signUp(input: {
     email: string
     password: string
-    username: string
     full_name: string
-    phone: string
   }) {
-    const e164 = normalizePakistaniPhone(input.phone)
-    if (!e164) {
-      throw new Error('Please enter a valid Pakistani mobile number.')
-    }
-    const siteUrl = (config.public.siteUrl as string).replace(/\/$/, '')
+    const siteUrl = getSiteOrigin()
     const { data, error } = await supabase.auth.signUp({
       email: input.email.trim().toLowerCase(),
       password: input.password,
       options: {
         emailRedirectTo: `${siteUrl}/auth/confirm`,
         data: {
-          username: input.username.trim().toLowerCase(),
           full_name: input.full_name.trim().replace(/\s+/g, ' '),
-          phone: e164,
           country_code: 'PK',
         },
       },
@@ -38,11 +35,15 @@ export function useAuthActions() {
     if (error) {
       throw new Error(mapAuthErrorMessage(error))
     }
+    // Supabase returns an empty identities array without throwing when the email is already confirmed
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      throw new Error('An account with this email already exists. Please log in instead.')
+    }
     return data
   }
 
   async function resendVerification(email: string) {
-    const siteUrl = (config.public.siteUrl as string).replace(/\/$/, '')
+    const siteUrl = getSiteOrigin()
     const { error } = await supabase.auth.resend({
       type: 'signup',
       email: email.trim().toLowerCase(),
@@ -55,24 +56,19 @@ export function useAuthActions() {
     }
   }
 
-  async function signIn(username: string, password: string) {
-    const result = await request<{
-      access_token: string
-      refresh_token: string
-    }>('/auth/login', {
-      method: 'POST',
-      body: { username: username.trim().toLowerCase(), password },
-    }, false)
-    const { data, error } = await supabase.auth.setSession({
-      access_token: result.access_token,
-      refresh_token: result.refresh_token,
+  async function signIn(email: string, password: string) {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
     })
-    if (error) throw new Error(mapAuthErrorMessage(error))
+    if (error) {
+      throw new Error(mapAuthErrorMessage(error))
+    }
     return data
   }
 
   async function requestPasswordReset(email: string) {
-    const siteUrl = (config.public.siteUrl as string).replace(/\/$/, '')
+    const siteUrl = getSiteOrigin()
     const { error } = await supabase.auth.resetPasswordForEmail(
       email.trim().toLowerCase(),
       {

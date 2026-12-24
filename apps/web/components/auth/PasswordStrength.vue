@@ -1,9 +1,12 @@
 <script setup lang="ts">
 interface Props {
   password: string
+  tone?: 'dark' | 'light'
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  tone: 'dark',
+})
 
 interface CheckItem {
   label: string
@@ -36,7 +39,7 @@ const barColor = computed(() => {
 <template>
   <div v-if="props.password" class="space-y-2 pt-1" aria-live="polite">
     <div class="flex items-center justify-between text-xs">
-      <span class="text-snow-muted">Password strength</span>
+      <span :class="props.tone === 'light' ? 'text-navy-700' : 'text-snow-muted'">Password strength</span>
       <span
         class="font-semibold"
         :class="
@@ -56,7 +59,7 @@ const barColor = computed(() => {
         v-for="idx in 4"
         :key="idx"
         class="h-1.5 rounded-full transition-colors"
-        :class="idx <= score ? barColor : 'bg-navy-900/60'"
+        :class="idx <= score ? barColor : props.tone === 'light' ? 'bg-navy-900/15' : 'bg-navy-900/60'"
       />
     </div>
 
@@ -65,7 +68,7 @@ const barColor = computed(() => {
         v-for="item in checks"
         :key="item.label"
         class="flex items-center gap-1.5"
-        :class="item.met ? 'text-success' : 'text-snow-muted'"
+        :class="item.met ? 'text-success' : props.tone === 'light' ? 'text-navy-700' : 'text-snow-muted'"
       >
         <span aria-hidden="true">{{ item.met ? '✓' : '•' }}</span>
         <span>{{ item.label }}</span>

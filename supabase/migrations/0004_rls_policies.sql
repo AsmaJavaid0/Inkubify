@@ -52,8 +52,7 @@ begin
 
   if current_user in ('authenticated', 'anon') or jwt_role in ('authenticated', 'anon') then
     if new.id is distinct from old.id
-      or new.username is distinct from old.username
-      or new.phone_e164 is distinct from old.phone_e164
+      or (old.onboarding_status = 'completed' and new.username is distinct from old.username)
       or new.country_code is distinct from old.country_code
       or new.onboarding_status is distinct from old.onboarding_status
       or new.onboarding_completed_at is distinct from old.onboarding_completed_at

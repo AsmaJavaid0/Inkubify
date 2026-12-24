@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { RESERVED_USERNAMES } from '~/constants/reservedUsernames'
-import { normalizePakistaniPhone } from '~/utils/phone'
 
 const FULL_NAME_REGEX = /^[A-Za-zÀ-ÖØ-öø-ÿ .'-]+$/
 const USERNAME_REGEX = /^[a-z][a-z0-9_]{2,19}$/
@@ -55,21 +54,10 @@ export const emailSchema = z
       .email('Please enter a valid email address'),
   )
 
-export const phoneSchema = z
-  .string()
-  .trim()
-  .min(1, 'Phone number is required')
-  .refine((val) => normalizePakistaniPhone(val) !== null, {
-    message: 'Enter a valid Pakistani mobile number (e.g. 03001234567 or +923001234567)',
-  })
-
 export const signUpSchema = z
   .object({
     full_name: fullNameSchema,
-    username: usernameSchema,
     email: emailSchema,
-    phone: phoneSchema,
-    country_code: z.literal('PK').default('PK'),
     password: passwordSchema,
     confirm_password: z.string().min(1, 'Please confirm your password'),
     accept_terms: z.literal(true, {
@@ -82,7 +70,7 @@ export const signUpSchema = z
   })
 
 export const loginSchema = z.object({
-  username: usernameSchema,
+  email: emailSchema,
   password: z.string().min(1, 'Password is required'),
 })
 

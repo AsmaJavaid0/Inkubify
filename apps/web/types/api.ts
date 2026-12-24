@@ -20,10 +20,10 @@ export interface OnboardingState {
 }
 export interface UserProfile {
   id: string
-  username: string
+  username: string | null
   full_name: string
   email: string | null
-  phone_e164: string
+  phone_e164: string | null
   country_code: string
   avatar_url: string | null
   date_of_birth: string | null
@@ -32,7 +32,6 @@ export interface UserProfile {
   province: string | null
   city: string | null
   bio: string | null
-  preferred_language: 'en' | 'ur'
   education_level: string | null
   field_of_study: string | null
   occupation_status: string | null

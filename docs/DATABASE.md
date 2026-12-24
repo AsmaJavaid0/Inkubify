@@ -1,6 +1,6 @@
 # Database Schema — Inkubify Phase 1
 
-_Last updated: 2026-11-27_
+_Last updated: 2026-11-30_
 
 ## Migrations
 
@@ -13,14 +13,16 @@ _Last updated: 2026-11-27_
 | 0005 | `0005_new_user_trigger.sql` | Create profile after Supabase Auth sign-up |
 | 0006 | `0006_storage_avatars.sql` | Avatar storage bucket and RLS |
 | 0007 | `0007_founder_profile_expansion.sql` | Personal address, expertise, business interests, and financial/resource fields; replaces superseded profile fields |
+| 0008 | `0008_remove_preferred_language.sql` | Drop `preferred_language` column from `public.profiles` and drop `public.language_t` enum |
 
 Seed file: `supabase/seed.sql` (22 technical skills across 4 categories).
 
 ## Profile data design
 - `profiles` remains the single canonical founder-profile table; no duplicate profile table is introduced.
-- Auth-managed email and password remain in Supabase Auth. Username, name, phone, and country code are established during sign-up; username and phone are not editable from the profile screen.
+- Auth-managed email and password remain in Supabase Auth. `full_name` and `country_code` (`PK`) are established during sign-up; `username` and `phone_e164` are nullable at sign-up and collected during Step 1 of founder onboarding (`username` locks once onboarding is completed).
 - Age is calculated from `date_of_birth`; it is not stored separately.
 - Province and city provide the Pakistan location. Country is fixed to `PK` for Phase 1.
+- `preferred_language` was removed in migration `0008` so onboarding collects only core location, identity, background, skills, and business/resource data.
 - Technical skills use `skills` + `profile_skills`; custom skills and experience metadata are stored on `profiles`.
 - Business category/model constraints enforce E-commerce (B2B, D2C, Dropshipping) and Technology-based (B2B, B2C).
 - Migration 0007 preserves old primary-goal text, maps previous interest to the new single category, and converts the old work-experience and weekly-hours values to approximate years and availability.

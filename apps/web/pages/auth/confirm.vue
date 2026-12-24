@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Loader2 } from 'lucide-vue-next'
+import { CheckCircle2, Loader2 } from 'lucide-vue-next'
 import BaseButton from '~/components/ui/BaseButton.vue'
 import BaseInput from '~/components/ui/BaseInput.vue'
 import { useProfileStore } from '~/stores/profile'
+import { notifyVerifiedAndWaitForAck, resolvePostVerifyRoute } from '~/utils/authSync'
 
 definePageMeta({ layout: 'auth' })
 
@@ -13,10 +14,20 @@ const profileStore = useProfileStore()
 const { resendVerification } = useAuthActions()
 const toast = useToast()
 
-const status = ref<'verifying' | 'error'>('verifying')
+const status = ref<'verifying' | 'confirmed_elsewhere' | 'error'>('verifying')
 const errorMessage = ref('')
 const resendEmail = ref('')
 const resending = ref(false)
+const targetRoute = ref<'/dashboard' | '/onboarding/profile'>('/onboarding/profile')
+const closeBlocked = ref(false)
+
+function attemptCloseTab() {
+  if (typeof window === 'undefined') return
+  window.close()
+  if (!window.closed) {
+    closeBlocked.value = true
+  }
+}
 
 onMounted(async () => {
   resendEmail.value = sessionStorage.getItem('inkubify_pending_email') || ''
@@ -51,12 +62,16 @@ onMounted(async () => {
     }
 
     sessionStorage.removeItem('inkubify_pending_email')
-    const profile = await profileStore.fetchProfile(true)
-    if (profile?.onboarding.status === 'completed') {
-      await navigateTo('/dashboard', { replace: true })
-    } else {
-      await navigateTo('/onboarding/profile', { replace: true })
+    targetRoute.value = await resolvePostVerifyRoute(profileStore.fetchProfile)
+
+    const handledByOriginalTab = await notifyVerifiedAndWaitForAck(targetRoute.value)
+    if (handledByOriginalTab) {
+      status.value = 'confirmed_elsewhere'
+      window.close()
+      return
     }
+
+    await navigateTo(targetRoute.value, { replace: true })
   } catch (err: unknown) {
     status.value = 'error'
     errorMessage.value =
@@ -88,6 +103,37 @@ async function handleResend() {
         <h1 class="text-xl font-bold text-snow-100">Confirming your email...</h1>
         <p class="text-sm text-snow-muted">Just a moment while we set up your session.</p>
       </div>
+    </template>
+
+    <template v-else-if="status === 'confirmed_elsewhere'">
+      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-card border border-gold-500/40 bg-gold-500/15 text-gold-500">
+        <CheckCircle2 class="h-7 w-7" aria-hidden="true" />
+      </div>
+      <div class="space-y-2">
+        <h1 class="text-2xl font-bold tracking-tight text-snow-100">Email verified!</h1>
+        <p class="text-sm leading-relaxed text-snow-muted">
+          Your original Inkubify tab has been redirected to continue your setup.
+          You can safely close this tab.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <BaseButton variant="primary" size="lg" block @click="attemptCloseTab">
+          Close this tab
+        </BaseButton>
+        <BaseButton
+          variant="secondary"
+          size="md"
+          block
+          @click="navigateTo(targetRoute, { replace: true })"
+        >
+          Continue in this tab instead
+        </BaseButton>
+      </div>
+
+      <p v-if="closeBlocked" class="text-xs text-snow-muted">
+        Your browser prevented closing this tab automatically — press Ctrl+W or close it to return to Inkubify.
+      </p>
     </template>
 
     <template v-else>

@@ -12,9 +12,9 @@ export interface Database {
       profiles: {
         Row: {
           id: string
-          username: string
+          username: string | null
           full_name: string
-          phone_e164: string
+          phone_e164: string | null
           country_code: string
           avatar_url: string | null
           date_of_birth: string | null
@@ -23,7 +23,6 @@ export interface Database {
           province: string | null
           city: string | null
           bio: string | null
-          preferred_language: 'en' | 'ur'
           education_level: 'matric_olevels' | 'intermediate_alevels' | 'diploma' | 'bachelors' | 'masters' | 'phd' | 'other' | null
           field_of_study: string | null
           occupation_status: 'student' | 'employed' | 'self_employed' | 'freelancer' | 'unemployed' | 'other' | null
@@ -53,13 +52,15 @@ export interface Database {
         }
         Insert: {
           id: string
-          username: string
+          username?: string | null
           full_name: string
-          phone_e164: string
+          phone_e164?: string | null
           country_code?: string
         }
         Update: {
+          username?: string
           full_name?: string
+          phone_e164?: string | null
           avatar_url?: string | null
           date_of_birth?: string | null
           gender?: 'female' | 'male' | 'other' | 'prefer_not_to_say' | null
@@ -67,7 +68,6 @@ export interface Database {
           province?: string | null
           city?: string | null
           bio?: string | null
-          preferred_language?: 'en' | 'ur'
           education_level?: 'matric_olevels' | 'intermediate_alevels' | 'diploma' | 'bachelors' | 'masters' | 'phd' | 'other' | null
           field_of_study?: string | null
           occupation_status?: 'student' | 'employed' | 'self_employed' | 'freelancer' | 'unemployed' | 'other' | null

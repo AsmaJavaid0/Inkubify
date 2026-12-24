@@ -7,7 +7,8 @@ def test_username_available(client: TestClient) -> None:
     assert res.json() == {"available": True}
 
 
-def test_username_taken(client: TestClient) -> None:
+def test_username_taken(client: TestClient, fake_store: dict) -> None:
+    fake_store["profiles"][0]["username"] = "asma_k"
     res = client.get("/api/v1/usernames/availability?username=ASMA_K")
     assert res.status_code == 200
     assert res.json() == {"available": False}

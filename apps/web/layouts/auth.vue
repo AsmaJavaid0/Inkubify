@@ -3,13 +3,15 @@ import AppLogo from '~/components/brand/AppLogo.vue'
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col items-center justify-center bg-navy-900 px-4 py-10 text-snow-100">
-    <div class="mb-6">
-      <AppLogo size="lg" />
-    </div>
+  <div class="bg-wave-backdrop flex min-h-screen flex-col text-snow-100">
+    <header class="w-full px-4 pt-4 sm:px-8 sm:pt-6">
+      <AppLogo size="md" />
+    </header>
 
-    <main class="w-full max-w-[480px] rounded-card border border-navy-border bg-navy-700 p-6 shadow-xl sm:p-8">
-      <slot />
+    <main class="flex flex-1 items-center justify-center px-4 pb-10 pt-4 sm:px-6">
+      <div class="w-full max-w-[480px] rounded-[28px] border-2 border-gold-500 bg-navy-900 p-7 text-snow-100 shadow-[0_24px_60px_-15px_rgba(20,37,53,0.22)] sm:p-9">
+        <slot />
+      </div>
     </main>
   </div>
 </template>

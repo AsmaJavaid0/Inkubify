@@ -53,7 +53,7 @@ const currentLength = computed(() => (props.modelValue ?? '').length)
           :aria-invalid="hasError || undefined"
           :aria-describedby="describedBy"
           class="w-full rounded-input border bg-navy-700 px-3.5 py-2.5 text-sm text-snow-100 placeholder-snow-100/40 transition-colors focus:outline-none focus:ring-2 focus:ring-gold-500 disabled:cursor-not-allowed disabled:opacity-60"
-          :class="hasError ? 'border-danger' : 'border-navy-border hover:border-snow-100/30'"
+          :class="hasError ? 'border-danger' : 'border-gold-500 hover:border-gold-hover'"
           @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)"
           @blur="emit('blur', $event)"
         />

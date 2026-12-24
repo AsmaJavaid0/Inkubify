@@ -85,7 +85,7 @@ async function handleSave() {
       {{ serverError }}
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
       <BaseSelect
         id="bg-education"
         v-model="draft.education_level"

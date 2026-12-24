@@ -59,7 +59,7 @@ const maxCompletedStep = computed(() => profileStore.profile?.onboarding.step ??
 
 <template>
   <div class="space-y-6">
-    <div v-if="loading" class="rounded-card border border-navy-border bg-navy-700 p-8 text-center text-sm text-snow-muted">
+    <div v-if="loading" class="rounded-card border border-gold-500 bg-navy-700 p-8 text-center text-sm text-snow-muted">
       Loading your founder profile...
     </div>
 
@@ -74,7 +74,7 @@ const maxCompletedStep = computed(() => profileStore.profile?.onboarding.step ??
     </div>
 
     <template v-else>
-      <div class="space-y-4 rounded-card border border-navy-border bg-navy-700 p-5 sm:p-6">
+      <div class="space-y-4 rounded-[24px] border-2 border-gold-500 bg-navy-700 p-5 shadow-[0_24px_60px_-15px_rgba(20,37,53,0.2)] sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p class="text-xs font-semibold uppercase tracking-wider text-gold-500">
@@ -106,7 +106,7 @@ const maxCompletedStep = computed(() => profileStore.profile?.onboarding.step ??
         />
       </div>
 
-      <div class="rounded-card border border-navy-border bg-navy-700 p-6 sm:p-8">
+      <div class="rounded-[24px] border-2 border-gold-500 bg-navy-700 p-5 shadow-[0_24px_60px_-15px_rgba(20,37,53,0.2)] sm:p-8">
         <StepPersonal v-if="onboarding.currentStep === 1" @next="goToStep(2)" />
         <StepBackground
           v-else-if="onboarding.currentStep === 2"
